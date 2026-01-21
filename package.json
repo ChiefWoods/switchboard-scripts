@@ -1,0 +1,13 @@
+{
+  "name": "switchboard-scripts",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@switchboard-xyz/common": "^5.6.1",
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
