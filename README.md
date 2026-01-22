@@ -2,16 +2,26 @@
 
 Scripts for batch creating Switchboard Oracle Feeds using Crossbar.
 
+## Setup
+
 To install dependencies:
 
 ```bash
 bun install
 ```
 
-To run:
+## Steps
 
-```bash
-bun run index.ts
+Prepare a `active_mints.csv` file and fill it with the base and quote mints and their symbols. (eg: for a SKR/SOL pair, base mint is SKR and quote mint is SOL)
+
+```sh
+cp active_mints.example.csv active_mints.csv
 ```
 
-This project was created using `bun init` in bun v1.3.5. [Bun](https://bun.com) is a fast all-in-one JavaScript runtime.
+To batch create feeds:
+
+```sh
+bun run create-feed.ts
+```
+
+The feed ids of all the created feeds will be stored in `stored_feeds.csv`.
