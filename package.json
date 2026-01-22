@@ -3,6 +3,7 @@
   "module": "index.ts",
   "devDependencies": {
     "@eslint/js": "^9.39.2",
+    "@solana/spl-token": "^0.4.14",
     "@switchboard-xyz/common": "^5.6.1",
     "@types/bun": "latest",
     "@types/papaparse": "^5.5.2",
