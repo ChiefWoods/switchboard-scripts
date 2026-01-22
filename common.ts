@@ -1,7 +1,6 @@
 import { CrossbarClient } from "@switchboard-xyz/common";
 import { readFileSync } from "fs";
 import Papa from "papaparse";
-import type { MintData } from "./types";
 import { ON_DEMAND_MAINNET_PID, Queue } from "@switchboard-xyz/on-demand";
 import { AnchorProvider, Program, Wallet } from "@coral-xyz/anchor";
 import { Connection, Keypair } from "@solana/web3.js";
@@ -18,10 +17,10 @@ export function parseFeedId(feedId: string) {
   return feedId.startsWith("0x") ? feedId.slice(2) : feedId;
 }
 
-export function parseCSV(filePath: string): MintData[] {
+export function parseCSV<T>(filePath: string): T[] {
   const content = readFileSync(filePath, "utf-8");
 
-  const result = Papa.parse<MintData>(content, {
+  const result = Papa.parse<T>(content, {
     header: true,
     skipEmptyLines: true,
   });

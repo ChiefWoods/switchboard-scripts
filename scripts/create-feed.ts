@@ -4,6 +4,7 @@ import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob, buildJupite
 import { NATIVE_MINT } from "@solana/spl-token";
 import { existsSync, unlinkSync, writeFileSync, appendFileSync } from "fs";
 import Papa from "papaparse";
+import { MintData } from "../types";
 
 async function main() {
   const csvPath = new URL("../active_mints.csv", import.meta.url).pathname;
@@ -17,7 +18,7 @@ async function main() {
   // Write CSV header
   writeFileSync(outputPath, "baseCurrencyAddress,quoteCurrencyAddress,feedId\n");
 
-  let mints = parseCSV(csvPath);
+  let mints = parseCSV<MintData>(csvPath);
 
   for (const { baseCurrencyAddress, baseSymbol, quoteCurrencyAddress, quoteSymbol } of mints) {
     const jobs: OracleJob[] = quoteSymbol === NATIVE_MINT.toBase58()
