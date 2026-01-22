@@ -6,6 +6,13 @@ export function buildJupiterPriceJob(mintId: string): OracleJob {
       {
         httpTask: {
           url: `https://api.jup.ag/price/v3?ids=${mintId}`,
+          method: "GET",
+          headers: [
+            {
+              "key": "x-api-key",
+              "value": "${JUPITER_API_KEY}"
+            }
+          ]
         },
       },
       {
@@ -25,6 +32,13 @@ export function buildBirdeyePriceJob(address: string): OracleJob {
       {
         httpTask: {
           url: `https://public-api.birdeye.so/defi?address=${address}`,
+          method: "GET",
+          headers: [
+            {
+              "key": "X-API-KEY",
+              "value": "${BIRDEYE_API_KEY}"
+            }
+          ]
         },
       },
       {
