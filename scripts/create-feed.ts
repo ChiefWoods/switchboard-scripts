@@ -2,24 +2,33 @@ import { OracleFeed, type OracleJob } from "@switchboard-xyz/common";
 import { crossbar, parseCSV } from "../common";
 import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob, buildJupiterPriceSolQuoteJob, buildJupiterPriceUsdQuoteJob } from "../job-builders";
 import { NATIVE_MINT } from "@solana/spl-token";
+import { existsSync, unlinkSync, writeFileSync, appendFileSync } from "fs";
+import Papa from "papaparse";
 
 async function main() {
   const csvPath = new URL("../active_mints.csv", import.meta.url).pathname;
+  const outputPath = new URL("../stored_feeds.csv", import.meta.url).pathname;
+
+  // Clean up existing output file if it exists
+  if (existsSync(outputPath)) {
+    unlinkSync(outputPath);
+  }
+
+  // Write CSV header
+  writeFileSync(outputPath, "baseCurrencyAddress,quoteCurrencyAddress,feedId\n");
+
   let mints = parseCSV(csvPath);
 
-  for (const mint of mints) {
-    const jobs: OracleJob[] = mint.quoteSymbol === NATIVE_MINT.toBase58()
+  for (const { baseCurrencyAddress, baseSymbol, quoteCurrencyAddress, quoteSymbol } of mints) {
+    const jobs: OracleJob[] = quoteSymbol === NATIVE_MINT.toBase58()
       ? [
-        buildJupiterPriceSolQuoteJob(mint.baseCurrencyAddress),
-        buildBirdeyePriceSolQuoteJob(mint.baseCurrencyAddress)
+        buildJupiterPriceSolQuoteJob(baseCurrencyAddress),
+        buildBirdeyePriceSolQuoteJob(baseCurrencyAddress)
       ]
       : [
-        buildJupiterPriceUsdQuoteJob(mint.baseCurrencyAddress),
-        buildBirdeyePriceUsdQuoteJob(mint.baseCurrencyAddress)
+        buildJupiterPriceUsdQuoteJob(baseCurrencyAddress),
+        buildBirdeyePriceUsdQuoteJob(baseCurrencyAddress)
       ]
-
-    const baseSymbol = mint.baseSymbol;
-    const quoteSymbol = mint.quoteSymbol;
 
     const oracleFeed = OracleFeed.fromObject({
       name: `${baseSymbol}/${quoteSymbol} Price Feed`,
@@ -32,6 +41,17 @@ async function main() {
     const { feedId } = await crossbar.storeOracleFeed(oracleFeed);
 
     console.log(`Feed created for ${baseSymbol}/${quoteSymbol}: ${feedId}`);
+
+    // Append entry to CSV
+    const csv = Papa.unparse([{
+      baseCurrencyAddress,
+      quoteCurrencyAddress,
+      feedId,
+    }], {
+      header: false,
+    });
+
+    appendFileSync(outputPath, csv + "\n");
   };
 
   console.log(`Successfully created ${mints.length} feeds`);
