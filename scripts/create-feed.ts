@@ -1,5 +1,5 @@
 import { OracleFeed, type OracleJob } from "@switchboard-xyz/common";
-import { crossbar, parseCSV } from "../common";
+import { crossbar, parseCSV, retryWithBackoff } from "../common";
 import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob, buildJupiterPriceSolQuoteJob, buildJupiterPriceUsdQuoteJob } from "../job-builders";
 import { NATIVE_MINT } from "@solana/spl-token";
 import { existsSync, unlinkSync, writeFileSync, appendFileSync } from "fs";
@@ -38,7 +38,8 @@ async function main() {
       maxJobRangePct: 1,
     });
 
-    const { feedId } = await crossbar.storeOracleFeed(oracleFeed);
+    // cannot use Promise.all, would throw '429 too many requests' in Crossbar
+    const { feedId } = await retryWithBackoff(() => crossbar.storeOracleFeed(oracleFeed));
 
     console.log(`Feed created for ${baseSymbol}/${quoteSymbol}: ${feedId}`);
 
