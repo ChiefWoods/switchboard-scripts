@@ -1,17 +1,19 @@
 import { CrossbarClient } from "@switchboard-xyz/common";
 import { readFileSync } from "fs";
 import Papa from "papaparse";
-import { ON_DEMAND_MAINNET_PID, Queue } from "@switchboard-xyz/on-demand";
+import { isMainnetConnection, ON_DEMAND_DEVNET_PID, ON_DEMAND_MAINNET_PID, Queue } from "@switchboard-xyz/on-demand";
 import { AnchorProvider, Program, Wallet } from "@coral-xyz/anchor";
 import { Connection, Keypair } from "@solana/web3.js";
+import CryptoJS from "crypto-js";
 
-const connection = new Connection(process.env.SOLANA_RPC_URL!);
+export const connection = new Connection(process.env.SOLANA_RPC_URL!, { commitment: "confirmed"});
+export const isMainnet = await isMainnetConnection(connection);
 export const wallet = new Wallet(Keypair.fromSecretKey(new Uint8Array(JSON.parse(process.env.KEYPAIR_SECRET_KEY!))));
-const provider = new AnchorProvider(connection, wallet);
-const program = await Program.at(ON_DEMAND_MAINNET_PID, provider);
-export const crossbar = new CrossbarClient(process.env.CROSSBAR_URL!);
+const provider = new AnchorProvider(connection, wallet, { commitment: "confirmed"});
+const program = await Program.at(isMainnet ? ON_DEMAND_MAINNET_PID : ON_DEMAND_DEVNET_PID, provider);
+export const crossbar = new CrossbarClient(process.env.CROSSBAR_URL!, true);
 // @ts-ignore
-export const queue = new Queue(program, Queue.DEFAULT_MAINNET_KEY);
+export const queue = await Queue.loadDefault(program);
 
 export function parseFeedId(feedId: string) {
   return feedId.startsWith("0x") ? feedId.slice(2) : feedId;
@@ -52,3 +54,9 @@ export async function retryWithBackoff<T>(
   throw lastError;
 }
 
+export function getOkxAccessSign(timestamp: string, method: 'GET' | 'POST', requestPath: string, body: string = "") {
+  const stringToSign = timestamp + method + requestPath + body;
+  return CryptoJS.enc.Base64.stringify(
+    CryptoJS.HmacSHA256(stringToSign, process.env.OKX_API_SECRET_KEY!)
+  );
+}

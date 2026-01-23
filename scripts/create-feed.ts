@@ -1,6 +1,6 @@
 import { OracleFeed, type OracleJob } from "@switchboard-xyz/common";
 import { crossbar, parseCSV, retryWithBackoff } from "../common";
-import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob, buildJupiterPriceSolQuoteJob, buildJupiterPriceUsdQuoteJob } from "../job-builders";
+import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob, buildJupiterPriceSolQuoteJob, buildJupiterPriceUsdQuoteJob, buildOkxPriceSolQuoteJob, buildOkxPriceUsdQuoteJob } from "../job-builders";
 import { NATIVE_MINT } from "@solana/spl-token";
 import { existsSync, unlinkSync, writeFileSync, appendFileSync } from "fs";
 import Papa from "papaparse";
@@ -24,11 +24,13 @@ async function main() {
     const jobs: OracleJob[] = quoteSymbol === NATIVE_MINT.toBase58()
       ? [
         buildJupiterPriceSolQuoteJob(baseCurrencyAddress),
-        buildBirdeyePriceSolQuoteJob(baseCurrencyAddress)
+        buildBirdeyePriceSolQuoteJob(baseCurrencyAddress),
+        buildOkxPriceSolQuoteJob(baseCurrencyAddress),
       ]
       : [
         buildJupiterPriceUsdQuoteJob(baseCurrencyAddress),
-        buildBirdeyePriceUsdQuoteJob(baseCurrencyAddress)
+        buildBirdeyePriceUsdQuoteJob(baseCurrencyAddress),
+        buildOkxPriceUsdQuoteJob(baseCurrencyAddress),
       ]
 
     const oracleFeed = OracleFeed.fromObject({
