@@ -24,6 +24,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "create-feed": "bun run scripts/create-feed.ts"
   }
 }

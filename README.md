@@ -21,7 +21,7 @@ cp active_mints.example.csv active_mints.csv
 To batch create feeds:
 
 ```sh
-bun run create-feed.ts
+bun run create-feed
 ```
 
 The feed ids of all the created feeds will be stored in `stored_feeds.csv`.
