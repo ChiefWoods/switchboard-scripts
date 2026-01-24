@@ -27,6 +27,7 @@
   "type": "module",
   "scripts": {
     "prepare": "husky",
-    "create-feed": "bun run scripts/create-feed.ts"
+    "create-feed": "bun run scripts/create-feed.ts",
+    "update-accounts": "bun run scripts/update-accounts.ts"
   }
 }

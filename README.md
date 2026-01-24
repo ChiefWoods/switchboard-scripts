@@ -25,3 +25,9 @@ bun run create-feed
 ```
 
 The feed ids of all the created feeds will be stored in `stored_feeds.csv`.
+
+To batch initialize oracle accounts:
+
+```sh
+bun run update-accounts
+```

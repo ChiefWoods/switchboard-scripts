@@ -4,3 +4,9 @@ export type MintData = {
   baseSymbol: string;
   quoteSymbol: string;
 };
+
+export type FeedData = {
+  baseCurrencyAddress: string;
+  quoteCurrencyAddress: string;
+  feedId: string;
+};
