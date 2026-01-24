@@ -30,13 +30,13 @@ async function main() {
     const jobs: OracleJob[] = quoteSymbol === NATIVE_MINT.toBase58()
       ? [
         buildJupiterPriceSolQuoteJob(baseCurrencyAddress),
-        buildBirdeyePriceSolQuoteJob(baseCurrencyAddress),
         buildOkxPriceSolQuoteJob(baseCurrencyAddress),
+        buildBirdeyePriceSolQuoteJob(baseCurrencyAddress),
       ]
       : [
         buildJupiterPriceUsdQuoteJob(baseCurrencyAddress),
-        buildBirdeyePriceUsdQuoteJob(baseCurrencyAddress),
         buildOkxPriceUsdQuoteJob(baseCurrencyAddress),
+        buildBirdeyePriceUsdQuoteJob(baseCurrencyAddress),
       ]
 
     const oracleFeed = OracleFeed.fromObject({
