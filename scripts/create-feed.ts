@@ -19,8 +19,14 @@ async function main() {
   writeFileSync(outputPath, "baseCurrencyAddress,quoteCurrencyAddress,feedId\n");
 
   let mints = parseCSV<MintData>(csvPath);
+  let feedsCreated = 0;
 
   for (const { baseCurrencyAddress, baseSymbol, quoteCurrencyAddress, quoteSymbol } of mints) {
+    // skip if baseCurrentAddress and quoteCurrencyAddress are the same
+    if (baseCurrencyAddress === quoteCurrencyAddress) {
+      continue;
+    }
+
     const jobs: OracleJob[] = quoteSymbol === NATIVE_MINT.toBase58()
       ? [
         buildJupiterPriceSolQuoteJob(baseCurrencyAddress),
@@ -56,9 +62,10 @@ async function main() {
     });
 
     appendFileSync(outputPath, csv + "\n");
+    feedsCreated++;
   };
 
-  console.log(`Successfully created ${mints.length} feeds`);
+  console.log(`Successfully created ${feedsCreated} feeds`);
 }
 
 main();
