@@ -44,7 +44,8 @@ export async function retryWithBackoff<T>(
       lastError = error;
 
       if (attempt < maxRetries - 1) {
-        const delay = initialDelay * Math.pow(2, attempt);
+        // increment delay by 1 second for each attempt
+        const delay = initialDelay + attempt * 1000;
         console.log(`Attempt ${attempt + 1} failed, retrying in ${delay}ms...`);
         await new Promise(resolve => setTimeout(resolve, delay));
       }
