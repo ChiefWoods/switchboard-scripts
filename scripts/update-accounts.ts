@@ -1,5 +1,5 @@
-import { connection, crossbar, getOkxAccessSign, isMainnet, parseCSV, queue, retryWithBackoff, wallet } from "../common";
-import { FeedData } from "../types";
+import { connection, crossbar, getOkxAccessSign, isMainnet, parseCSV, queue, retryWithBackoff, wallet } from "../src/common";
+import { FeedData } from "../src/types";
 import { asV0Tx } from "@switchboard-xyz/on-demand";
 
 const isSimulation = true;
@@ -67,6 +67,36 @@ async function main() {
       console.log("sig:", sig);
     }
   }
+}
+
+async function main2() {
+  const feed = feedDatas[Math.floor(Math.random() * feedDatas.length)]!;
+  console.log("base mint:", feed.baseCurrencyAddress);
+  console.log("feedId:", feed.feedId);
+
+  const timestamp = new Date().toISOString();
+  const body = JSON.stringify([
+    {
+      chainIndex: '501',
+      tokenContractAddress: feed.baseCurrencyAddress,
+    }
+  ])
+
+  const simFeed = await crossbar.simulateFeed(
+    feed.feedId,
+    true,
+    {
+      "JUPITER_API_KEY": process.env.JUPITER_API_KEY!,
+      "BIRDEYE_API_KEY": process.env.BIRDEYE_API_KEY!,
+      "OKX-API-KEY": process.env.OKX_API_KEY!,
+      "OK-ACCESS-SIGN": getOkxAccessSign(timestamp, 'POST', '/api/v6/dex/market/price', body),
+      "OKX-ACCESS-PASSPHRASE": process.env.OKX_ACCESS_PASSPHRASE!,
+      "OK-ACCESS-TIMESTAMP": timestamp,
+    },
+    isMainnet ? "mainnet" : "devnet"
+  );
+
+  console.log("simFeed:", simFeed);
 }
 
 main();

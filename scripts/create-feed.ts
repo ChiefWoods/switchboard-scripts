@@ -1,10 +1,10 @@
 import { OracleFeed, type OracleJob } from "@switchboard-xyz/common";
-import { crossbar, parseCSV, retryWithBackoff } from "../common";
-import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob, buildJupiterPriceSolQuoteJob, buildJupiterPriceUsdQuoteJob, buildOkxPriceSolQuoteJob, buildOkxPriceUsdQuoteJob } from "../job-builders";
+import { crossbar, parseCSV, retryWithBackoff } from "../src/common";
+import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob, buildJupiterPriceSolQuoteJob, buildJupiterPriceUsdQuoteJob, buildOkxPriceSolQuoteJob, buildOkxPriceUsdQuoteJob } from "../src/job-builders";
 import { NATIVE_MINT } from "@solana/spl-token";
 import { existsSync, unlinkSync, writeFileSync, appendFileSync } from "fs";
 import Papa from "papaparse";
-import { MintData } from "../types";
+import { MintData } from "../src/types";
 
 async function main() {
   const csvPath = new URL("../active_mints.csv", import.meta.url).pathname;

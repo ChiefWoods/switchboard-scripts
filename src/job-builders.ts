@@ -1,5 +1,5 @@
-import { OracleJob } from "@switchboard-xyz/common";
-import { NATIVE_MINT } from "@solana/spl-token";
+import { OracleJob } from '@switchboard-xyz/common';
+import { NATIVE_MINT } from '@solana/spl-token';
 
 function jupiterUrl(mintId: string): string {
   return `https://api.jup.ag/price/v3?ids=${mintId}`;
@@ -18,13 +18,13 @@ function buildJupiterTasks(mintId: string) {
     {
       httpTask: {
         url: jupiterUrl(mintId),
-        method: "GET",
+        method: 'GET',
         headers: [
           {
-            "key": "x-api-key",
-            "value": "${JUPITER_API_KEY}"
-          }
-        ]
+            key: 'x-api-key',
+            value: '${JUPITER_API_KEY}',
+          },
+        ],
       },
     },
     {
@@ -32,7 +32,7 @@ function buildJupiterTasks(mintId: string) {
         path: `$.${mintId}.usdPrice`,
       },
     },
-  ]
+  ];
 }
 
 function buildBirdeyeTasks(address: string) {
@@ -40,13 +40,13 @@ function buildBirdeyeTasks(address: string) {
     {
       httpTask: {
         url: birdeyeUrl(address),
-        method: "GET",
+        method: 'GET',
         headers: [
           {
-            "key": "X-API-KEY",
-            "value": "${BIRDEYE_API_KEY}"
-          }
-        ]
+            key: 'X-API-KEY',
+            value: '${BIRDEYE_API_KEY}',
+          },
+        ],
       },
     },
     {
@@ -54,7 +54,7 @@ function buildBirdeyeTasks(address: string) {
         path: `$.data.value`,
       },
     },
-  ]
+  ];
 }
 
 function buildOkxTasks(tokenContractAddress: string) {
@@ -62,35 +62,35 @@ function buildOkxTasks(tokenContractAddress: string) {
     {
       httpTask: {
         url: okxUrl(),
-        method: "METHOD_POST",
+        method: 'METHOD_POST',
         headers: [
           {
-            "key": "Content-Type",
-            "value": "application/json"
+            key: 'Content-Type',
+            value: 'application/json',
           },
           {
-            "key": "OK-ACCESS-KEY",
-            "value": "${OKX-API-KEY}"
+            key: 'OK-ACCESS-KEY',
+            value: '${OKX-API-KEY}',
           },
           {
-            "key": "OK-ACCESS-SIGN",
-            "value": "${OK-ACCESS-SIGN}"
+            key: 'OK-ACCESS-SIGN',
+            value: '${OK-ACCESS-SIGN}',
           },
           {
-            "key": "OK-ACCESS-PASSPHRASE",
-            "value": "${OKX-ACCESS-PASSPHRASE}"
+            key: 'OK-ACCESS-PASSPHRASE',
+            value: '${OKX-ACCESS-PASSPHRASE}',
           },
           {
-            "key": "OK-ACCESS-TIMESTAMP",
-            "value": "${OK-ACCESS-TIMESTAMP}"
+            key: 'OK-ACCESS-TIMESTAMP',
+            value: '${OK-ACCESS-TIMESTAMP}',
           },
         ],
         body: JSON.stringify([
           {
             chainIndex: '501',
             tokenContractAddress,
-          }
-        ])
+          },
+        ]),
       },
     },
     {
@@ -98,7 +98,7 @@ function buildOkxTasks(tokenContractAddress: string) {
         path: `$.data[?(@.tokenContractAddress=='${tokenContractAddress}')].price`,
       },
     },
-  ]
+  ];
 }
 
 export function buildJupiterPriceUsdQuoteJob(mintId: string): OracleJob {
@@ -117,7 +117,9 @@ export function buildBirdeyePriceUsdQuoteJob(address: string): OracleJob {
   return OracleJob.fromObject(jobConfig);
 }
 
-export function buildOkxPriceUsdQuoteJob(tokenContractAddress: string): OracleJob {
+export function buildOkxPriceUsdQuoteJob(
+  tokenContractAddress: string
+): OracleJob {
   const jobConfig = {
     tasks: buildOkxTasks(tokenContractAddress),
   };
@@ -163,7 +165,9 @@ export function buildBirdeyePriceSolQuoteJob(address: string): OracleJob {
   return OracleJob.fromObject(jobConfig);
 }
 
-export function buildOkxPriceSolQuoteJob(tokenContractAddress: string): OracleJob {
+export function buildOkxPriceSolQuoteJob(
+  tokenContractAddress: string
+): OracleJob {
   const jobConfig = {
     tasks: [
       // First, fetch the base mint price in USD
