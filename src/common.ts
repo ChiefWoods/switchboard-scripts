@@ -11,6 +11,15 @@ import { AnchorProvider, Program, Wallet } from '@coral-xyz/anchor';
 import { Connection, Keypair } from '@solana/web3.js';
 import CryptoJS from 'crypto-js';
 
+export const ACTIVE_MINT_FILEPATH = new URL(
+  '../active_mints.csv',
+  import.meta.url
+).pathname;
+export const STORED_FEEDS_FILEPATH = new URL(
+  '../stored_feeds.csv',
+  import.meta.url
+).pathname;
+
 export const connection = new Connection(process.env.SOLANA_RPC_URL!, {
   commitment: 'confirmed',
 });
@@ -82,4 +91,19 @@ export function getOkxAccessSign(
   return CryptoJS.enc.Base64.stringify(
     CryptoJS.HmacSHA256(stringToSign, process.env.OKX_API_SECRET_KEY!)
   );
+}
+
+export async function getComputeUnitPrice() {
+  const recentFee = await connection.getRecentPrioritizationFees();
+
+  if (recentFee.length === 0) {
+    return 20_000;
+  }
+
+  // get the average of the recent fees
+  const averageFee =
+    recentFee.reduce((acc, fee) => acc + fee.prioritizationFee, 0) /
+    recentFee.length;
+
+  return Math.round(averageFee);
 }

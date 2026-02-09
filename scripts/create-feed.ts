@@ -1,5 +1,5 @@
-import { OracleFeed, type OracleJob } from "@switchboard-xyz/common";
-import { crossbar, parseCSV, retryWithBackoff } from "../src/common";
+import { OracleFeed, sleep, type OracleJob } from "@switchboard-xyz/common";
+import { ACTIVE_MINT_FILEPATH, crossbar, parseCSV, retryWithBackoff, STORED_FEEDS_FILEPATH } from "../src/common";
 import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob, buildJupiterPriceSolQuoteJob, buildJupiterPriceUsdQuoteJob, buildOkxPriceSolQuoteJob, buildOkxPriceUsdQuoteJob } from "../src/job-builders";
 import { NATIVE_MINT } from "@solana/spl-token";
 import { existsSync, unlinkSync, writeFileSync, appendFileSync } from "fs";
@@ -7,8 +7,10 @@ import Papa from "papaparse";
 import { MintData } from "../src/types";
 
 async function main() {
-  const csvPath = new URL("../active_mints.csv", import.meta.url).pathname;
-  const outputPath = new URL("../stored_feeds.csv", import.meta.url).pathname;
+  console.log("Batch creating feeds...");
+
+  const inputPath = ACTIVE_MINT_FILEPATH;
+  const outputPath = STORED_FEEDS_FILEPATH;
 
   // Clean up existing output file if it exists
   if (existsSync(outputPath)) {
@@ -18,7 +20,7 @@ async function main() {
   // Write CSV header
   writeFileSync(outputPath, "baseCurrencyAddress,quoteCurrencyAddress,feedId\n");
 
-  let mints = parseCSV<MintData>(csvPath);
+  const mints = parseCSV<MintData>(inputPath);
   let feedsCreated = 0;
 
   for (const { baseCurrencyAddress, baseSymbol, quoteCurrencyAddress, quoteSymbol } of mints) {
@@ -48,21 +50,30 @@ async function main() {
     });
 
     // cannot use Promise.all, would throw '429 too many requests' in Crossbar
-    const { feedId } = await retryWithBackoff(() => crossbar.storeOracleFeed(oracleFeed));
+    try {
+      const { feedId } = await retryWithBackoff(async () => await crossbar.storeOracleFeed(oracleFeed));
 
-    console.log(`Feed created for ${baseSymbol}/${quoteSymbol}: ${feedId}`);
+      console.log(`Feed created for ${baseSymbol}/${quoteSymbol}: ${feedId}`);
 
-    // Append entry to CSV
-    const csv = Papa.unparse([{
-      baseCurrencyAddress,
-      quoteCurrencyAddress,
-      feedId,
-    }], {
-      header: false,
-    });
+      // Append entry to CSV
+      const csv = Papa.unparse([{
+        baseCurrencyAddress,
+        quoteCurrencyAddress,
+        feedId,
+      }], {
+        header: false,
+      });
 
-    appendFileSync(outputPath, csv + "\n");
+      appendFileSync(outputPath, csv + "\n");
+    } catch (error) {
+      console.error((error as Error).message);
+      return;
+    }
+
     feedsCreated++;
+
+    // pause to avoid rate limiting
+    await sleep(1000);
   };
 
   console.log(`Successfully created ${feedsCreated} feeds`);

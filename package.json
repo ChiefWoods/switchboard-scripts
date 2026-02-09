@@ -28,6 +28,8 @@
   "scripts": {
     "prepare": "husky",
     "create-feed": "bun run scripts/create-feed.ts",
-    "update-accounts": "bun run scripts/update-accounts.ts"
+    "simulate-feed": "bun run scripts/simulate-feed.ts",
+    "update-feed": "bun run scripts/update-feed.ts",
+    "batch-update-feeds": "bun run scripts/batch-update-feeds.ts"
   }
 }
