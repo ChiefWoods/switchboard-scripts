@@ -53,7 +53,7 @@ async function main() {
     try {
       const { feedId } = await retryWithBackoff(async () => await crossbar.storeOracleFeed(oracleFeed));
 
-      console.log(`Feed created for ${baseSymbol}/${quoteSymbol}: ${feedId}`);
+      console.log(`Feed ${feedsCreated + 1} created for ${baseSymbol}/${quoteSymbol}: ${feedId}`);
 
       // Append entry to CSV
       const csv = Papa.unparse([{
