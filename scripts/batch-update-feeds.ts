@@ -12,6 +12,8 @@ async function main() {
   const feedDatas = parseCSV<FeedData>(STORED_FEEDS_FILEPATH);
   console.log(`Found ${feedDatas.length} feeds to update`);
 
+  let processedFeeds = 0;
+
   try {
     const lookupTables = await queue.loadLookupTable();
     const computeUnitPrice = await getComputeUnitPrice();
@@ -35,26 +37,32 @@ async function main() {
             }
           ]);
 
-          const ixs = await retryWithBackoff(async () => await queue.fetchManagedUpdateIxs(
-            crossbar,
-            [feedData.feedId],
-            {
-              numSignatures: 1,
-              variableOverrides: {
-                "JUPITER_API_KEY": process.env.JUPITER_API_KEY!,
-                "BIRDEYE_API_KEY": process.env.BIRDEYE_API_KEY!,
-                "OKX-API-KEY": process.env.OKX_API_KEY!,
-                "OK-ACCESS-SIGN": getOkxAccessSign(timestamp, 'POST', '/api/v6/dex/market/price', body),
-                "OKX-ACCESS-PASSPHRASE": process.env.OKX_ACCESS_PASSPHRASE!,
-                "OK-ACCESS-TIMESTAMP": timestamp,
-              },
-              // every set of update ixs consists of [ed25519, verified_update]
-              instructionIdx: j * 2,
-              payer: wallet.publicKey,
-            }
-          ));
+          try {
+            const ixs = await retryWithBackoff(
+              async () => await queue.fetchManagedUpdateIxs(
+                crossbar,
+                [feedData.feedId],
+                {
+                  numSignatures: 1,
+                  variableOverrides: {
+                    "JUPITER_API_KEY": process.env.JUPITER_API_KEY!,
+                    "BIRDEYE_API_KEY": process.env.BIRDEYE_API_KEY!,
+                    "OKX-API-KEY": process.env.OKX_API_KEY!,
+                    "OK-ACCESS-SIGN": getOkxAccessSign(timestamp, 'POST', '/api/v6/dex/market/price', body),
+                    "OKX-ACCESS-PASSPHRASE": process.env.OKX_ACCESS_PASSPHRASE!,
+                    "OK-ACCESS-TIMESTAMP": timestamp,
+                  },
+                  // every set of update ixs consists of [ed25519, verified_update]
+                  instructionIdx: j * 2,
+                  payer: wallet.publicKey,
+                }
+              ),
+            );
 
-          allIxs.push(...ixs);
+            allIxs.push(...ixs);
+          } catch (error) {
+            throw new Error(`Failed to fetch update instructions for feed ${i + j + 1} (${feedData.feedId}) after retries: ${error}`);
+          }
 
           // pause to avoid rate limiting
           await sleep(CROSSBAR_COOLDOWN_MS);
@@ -69,16 +77,18 @@ async function main() {
           signers: [wallet.payer],
         });
 
-        const sig = await connection.sendTransaction(tx);
+        const sig = await connection.sendTransaction(tx, { maxRetries: 3, skipPreflight: true });
         console.log(`Signature for batch ${Math.floor(i / BATCH_SIZE) + 1}:`, sig);
+
+        processedFeeds += batch.length;
       } catch (error) {
-        console.log(`Error in batch ${Math.floor(i / BATCH_SIZE) + 1}:`, error);
-        throw error;
+        throw new Error(`Failed to process batch ${Math.floor(i / BATCH_SIZE) + 1} after retries: ${error}`);
       }
     }
-
-    console.log(`Processed ${feedDatas.length} feeds in ${Math.floor(feedDatas.length / BATCH_SIZE)} batches`);
+    
+    console.log(`Successfully processed all ${processedFeeds} feeds in ${Math.ceil(feedDatas.length / BATCH_SIZE)} batches`);
   } catch (error) {
+    console.log(`Processed ${processedFeeds} out of ${feedDatas.length} feeds before error`);
     console.error(error);
   }
 }
