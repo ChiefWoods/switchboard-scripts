@@ -2,6 +2,13 @@
 
 Scripts for batch creating Switchboard Oracle Feeds using Crossbar.
 
+# What It Does
+
+- queries from a Postgres database and exports a CSV file of token pairs from active Lavarage offers
+- uploads oracle feeds to IPFS through Crossbar
+- simulate oracle feeds without sending transactions
+- initializes or updates Switchboard OracleQuote account, in single or batch mode
+
 ## Setup
 
 To install dependencies:
@@ -12,7 +19,7 @@ bun install
 
 ## Steps
 
-Set your `.env` file:
+Set up your `.env` file:
 
 ```sh
 cp .env.example .env
