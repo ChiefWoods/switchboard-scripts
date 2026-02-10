@@ -8,6 +8,7 @@ import { parseCSV, appendCSV } from "../src/papaparse";
 import { MintData } from "../src/types";
 
 async function main() {
+  const startTime = performance.now();
   console.log("Batch creating feeds...");
 
   const inputPath = ACTIVE_MINT_FILEPATH;
@@ -85,7 +86,12 @@ async function main() {
     await sleep(CROSSBAR_COOLDOWN_MS);
   };
 
+  const totalSeconds = Math.floor((performance.now() - startTime) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
   console.log(`Successfully created ${feedsCreated} feeds`);
+  console.log(`Total time: ${minutes}m ${seconds}s`);
 }
 
 main();

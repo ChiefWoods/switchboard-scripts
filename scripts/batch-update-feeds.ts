@@ -11,6 +11,7 @@ const BATCH_SIZE = 3;
 const START_FROM_FEED_INDEX = 0;
 
 async function main() {
+  const startTime = performance.now();
   console.log("Batch updating feeds...");
 
   const feedDatas = parseCSV<FeedData>(STORED_FEEDS_FILEPATH).slice(START_FROM_FEED_INDEX);
@@ -80,6 +81,12 @@ async function main() {
     console.log(`Processed ${processedFeeds} out of ${feedDatas.length} feeds before error`);
     console.error(error);
   }
+
+  const totalSeconds = Math.floor((performance.now() - startTime) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+
+  console.log(`Total time: ${minutes}m ${seconds}s`);
 }
 
 main();
