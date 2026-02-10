@@ -1,6 +1,7 @@
 import { OracleFeed, sleep, type OracleJob } from "@switchboard-xyz/common";
 import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob } from "../src/job-builders";
-import { ACTIVE_MINT_FILEPATH, crossbar, CROSSBAR_COOLDOWN_MS, retryWithBackoff, STORED_FEEDS_FILEPATH } from "../src/common";
+import { ACTIVE_MINT_FILEPATH, retryWithBackoff, STORED_FEEDS_FILEPATH } from "../src/common";
+import { crossbar, CROSSBAR_COOLDOWN_MS } from "../src/crossbar";
 import { NATIVE_MINT } from "@solana/spl-token";
 import { existsSync, unlinkSync, writeFileSync } from "fs";
 import { parseCSV, appendCSV } from "../src/papaparse";

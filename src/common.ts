@@ -1,4 +1,3 @@
-import { CrossbarClient } from '@switchboard-xyz/common';
 import {
   isMainnetConnection,
   ON_DEMAND_DEVNET_PID,
@@ -34,15 +33,8 @@ const program = await Program.at(
   isMainnet ? ON_DEMAND_MAINNET_PID : ON_DEMAND_DEVNET_PID,
   provider
 );
-export const crossbar = new CrossbarClient(process.env.CROSSBAR_URL!, true);
 // @ts-expect-error @coral-xyz/anchor versions mismatch
 export const queue = await Queue.loadDefault(program);
-
-export const CROSSBAR_COOLDOWN_MS = 1000;
-
-export function parseFeedId(feedId: string) {
-  return feedId.startsWith('0x') ? feedId.slice(2) : feedId;
-}
 
 export async function retryWithBackoff<T>(
   fn: () => Promise<T>,

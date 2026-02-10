@@ -1,5 +1,6 @@
 import { sleep } from "bun";
-import { connection, crossbar, CROSSBAR_COOLDOWN_MS, getComputeUnitPrice, getOkxAccessSign, queue, retryWithBackoff, STORED_FEEDS_FILEPATH, wallet } from "../src/common";
+import { connection, getComputeUnitPrice, getOkxAccessSign, queue, retryWithBackoff, STORED_FEEDS_FILEPATH, wallet } from "../src/common";
+import { crossbar, CROSSBAR_COOLDOWN_MS } from "../src/crossbar";
 import { FeedData } from "../src/types";
 import { asV0Tx } from "@switchboard-xyz/on-demand";
 import { parseCSV } from "../src/papaparse";
