@@ -1,4 +1,5 @@
-import { crossbar, getOkxAccessSign, isMainnet, parseCSV, STORED_FEEDS_FILEPATH } from "../src/common";
+import { crossbar, getOkxAccessSign, isMainnet, STORED_FEEDS_FILEPATH } from "../src/common";
+import { parseCSV } from "../src/papaparse";
 import { FeedData } from "../src/types";
 
 async function main() {

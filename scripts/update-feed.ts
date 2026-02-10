@@ -1,5 +1,6 @@
 import { asV0Tx } from "@switchboard-xyz/on-demand";
-import { crossbar, getOkxAccessSign, parseCSV, queue, retryWithBackoff, wallet, connection, STORED_FEEDS_FILEPATH, getComputeUnitPrice } from "../src/common";
+import { crossbar, getOkxAccessSign, queue, retryWithBackoff, wallet, connection, STORED_FEEDS_FILEPATH, getComputeUnitPrice } from "../src/common";
+import { parseCSV } from "../src/papaparse";
 import { FeedData } from "../src/types";
 
 async function main() {

@@ -1,9 +1,9 @@
 import { OracleFeed, sleep, type OracleJob } from "@switchboard-xyz/common";
 import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob } from "../src/job-builders";
-import { ACTIVE_MINT_FILEPATH, crossbar, CROSSBAR_COOLDOWN_MS, parseCSV, retryWithBackoff, STORED_FEEDS_FILEPATH } from "../src/common";
+import { ACTIVE_MINT_FILEPATH, crossbar, CROSSBAR_COOLDOWN_MS, retryWithBackoff, STORED_FEEDS_FILEPATH } from "../src/common";
 import { NATIVE_MINT } from "@solana/spl-token";
-import { existsSync, unlinkSync, writeFileSync, appendFileSync } from "fs";
-import Papa from "papaparse";
+import { existsSync, unlinkSync, writeFileSync } from "fs";
+import { parseCSV, appendCSV } from "../src/papaparse";
 import { MintData } from "../src/types";
 
 async function main() {
@@ -55,16 +55,11 @@ async function main() {
 
       console.log(`Feed ${feedsCreated + 1} created for ${baseSymbol}/${quoteSymbol}: ${feedId}`);
 
-      // Append entry to CSV
-      const csv = Papa.unparse([{
+      appendCSV(outputPath, [{
         baseCurrencyAddress,
         quoteCurrencyAddress,
         feedId,
-      }], {
-        header: false,
-      });
-
-      appendFileSync(outputPath, csv + "\n");
+      }]);
     } catch (error) {
       console.error((error as Error).message);
       return;

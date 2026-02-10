@@ -1,7 +1,6 @@
-import { writeFileSync } from 'fs';
-import { STORED_FEEDS_FILEPATH } from '../src/common';
+import { ACTIVE_MINT_FILEPATH } from '../src/common';
+import { writeCSV } from '../src/papaparse';
 import { sql } from '../src/postgres';
-import Papa from 'papaparse';
 
 interface ActiveMint {
   baseCurrencyAddress: string;
@@ -79,15 +78,9 @@ async function main() {
 
     console.log(`Found ${uniqueMints.length} unique currency pairs`);
 
-    // Convert to CSV
-    const csv = Papa.unparse(uniqueMints, {
-      header: true,
-      quotes: true,
-    });
-
-    // Write to file
-    writeFileSync(STORED_FEEDS_FILEPATH, csv);
-    console.log(`Saved to ${STORED_FEEDS_FILEPATH}`);
+    writeCSV(ACTIVE_MINT_FILEPATH, uniqueMints);
+    
+    console.log(`Saved to ${ACTIVE_MINT_FILEPATH}`);
   } catch (error) {
     console.error('Error querying active mints:', error);
     throw error;

@@ -1,6 +1,4 @@
 import { CrossbarClient } from '@switchboard-xyz/common';
-import { readFileSync } from 'fs';
-import Papa from 'papaparse';
 import {
   isMainnetConnection,
   ON_DEMAND_DEVNET_PID,
@@ -44,17 +42,6 @@ export const CROSSBAR_COOLDOWN_MS = 1000;
 
 export function parseFeedId(feedId: string) {
   return feedId.startsWith('0x') ? feedId.slice(2) : feedId;
-}
-
-export function parseCSV<T>(filePath: string): T[] {
-  const content = readFileSync(filePath, 'utf-8');
-
-  const result = Papa.parse<T>(content, {
-    header: true,
-    skipEmptyLines: true,
-  });
-
-  return result.data;
 }
 
 export async function retryWithBackoff<T>(
