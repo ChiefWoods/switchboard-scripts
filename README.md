@@ -12,10 +12,16 @@ bun install
 
 ## Steps
 
-Prepare a `active_mints.csv` file and fill it with the base and quote mints and their symbols. (eg: for a SKR/SOL pair, base mint is SKR and quote mint is SOL)
+Set your `.env` file:
 
 ```sh
-cp active_mints.example.csv active_mints.csv
+cp .env.example .env
+```
+
+To query all active mints from your database:
+
+```sh
+bun run query-active-mints
 ```
 
 To batch create feeds:
