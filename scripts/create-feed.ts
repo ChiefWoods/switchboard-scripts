@@ -1,6 +1,6 @@
 import { OracleFeed, sleep, type OracleJob } from "@switchboard-xyz/common";
-import { ACTIVE_MINT_FILEPATH, crossbar, parseCSV, retryWithBackoff, STORED_FEEDS_FILEPATH } from "../src/common";
 import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob } from "../src/job-builders";
+import { ACTIVE_MINT_FILEPATH, crossbar, CROSSBAR_COOLDOWN_MS, parseCSV, retryWithBackoff, STORED_FEEDS_FILEPATH } from "../src/common";
 import { NATIVE_MINT } from "@solana/spl-token";
 import { existsSync, unlinkSync, writeFileSync, appendFileSync } from "fs";
 import Papa from "papaparse";
@@ -73,7 +73,7 @@ async function main() {
     feedsCreated++;
 
     // pause to avoid rate limiting
-    await sleep(1000);
+    await sleep(CROSSBAR_COOLDOWN_MS);
   };
 
   console.log(`Successfully created ${feedsCreated} feeds`);

@@ -40,6 +40,8 @@ export const crossbar = new CrossbarClient(process.env.CROSSBAR_URL!, true);
 // @ts-expect-error @coral-xyz/anchor versions mismatch
 export const queue = await Queue.loadDefault(program);
 
+export const CROSSBAR_COOLDOWN_MS = 1000;
+
 export function parseFeedId(feedId: string) {
   return feedId.startsWith('0x') ? feedId.slice(2) : feedId;
 }
