@@ -1,7 +1,7 @@
 import { OracleFeed, sleep, type OracleJob } from "@switchboard-xyz/common";
 import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob } from "../src/job-builders";
 import { ACTIVE_MINT_FILEPATH, retryWithBackoff, STORED_FEEDS_FILEPATH } from "../src/common";
-import { crossbar, CROSSBAR_COOLDOWN_MS } from "../src/crossbar";
+import { crossbar, CROSSBAR_COOLDOWN_MS, simulateFeed } from "../src/crossbar";
 import { NATIVE_MINT } from "@solana/spl-token";
 import { existsSync, unlinkSync, writeFileSync } from "fs";
 import { parseCSV, appendCSV } from "../src/papaparse";
@@ -53,6 +53,19 @@ async function main() {
     // cannot use Promise.all, would throw '429 too many requests' in Crossbar
     try {
       const { feedId } = await retryWithBackoff(async () => await crossbar.storeOracleFeed(oracleFeed));
+
+      // pause to avoid rate limiting
+      await sleep(CROSSBAR_COOLDOWN_MS);
+
+      // simulate feed to check if a valid price is returned
+      // skip if simulation returns none
+      // append to output file if simulation returns at least one valid price
+      const simulation = await retryWithBackoff(async () => await simulateFeed(feedId, baseCurrencyAddress));
+
+      if (!simulation.results || simulation.results.length === 0) {
+        console.warn(`Skipping ${baseSymbol}/${quoteSymbol}: simulation returned no results`);
+        continue;
+      }
 
       console.log(`Feed ${feedsCreated + 1} created for ${baseSymbol}/${quoteSymbol}: ${feedId}`);
 
