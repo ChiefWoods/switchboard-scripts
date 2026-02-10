@@ -17,6 +17,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "papaparse": "^5.5.3",
+    "postgres": "^3.4.8",
     "typescript-eslint": "^8.53.1",
     "yaml": "^2.8.2"
   },
@@ -27,6 +28,7 @@
   "type": "module",
   "scripts": {
     "prepare": "husky",
+    "query-active-mints": "bun run scripts/query-active-mints.ts",
     "create-feed": "bun run scripts/create-feed.ts",
     "simulate-feed": "bun run scripts/simulate-feed.ts",
     "update-feed": "bun run scripts/update-feed.ts",
