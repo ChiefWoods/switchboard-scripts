@@ -6,11 +6,13 @@ import { parseCSV } from "../src/papaparse";
 
 // max 3 sets of [ed25519, verified_update]
 const BATCH_SIZE = 3;
+// optionally start from a specific feed index, useful for resuming a failed batch update
+const START_FROM_FEED_INDEX = 0;
 
 async function main() {
   console.log("Batch updating feeds...");
 
-  const feedDatas = parseCSV<FeedData>(STORED_FEEDS_FILEPATH);
+  const feedDatas = parseCSV<FeedData>(STORED_FEEDS_FILEPATH).slice(START_FROM_FEED_INDEX);
   console.log(`Found ${feedDatas.length} feeds to update`);
 
   let processedFeeds = 0;
