@@ -74,6 +74,30 @@ export function getOkxAccessSign(
   );
 }
 
+export function getVariableOverrides(baseCurrencyAddress: string) {
+  const timestamp = new Date().toISOString();
+  const body = JSON.stringify([
+    {
+      chainIndex: '501',
+      tokenContractAddress: baseCurrencyAddress,
+    },
+  ]);
+
+  return {
+    JUPITER_API_KEY: process.env.JUPITER_API_KEY!,
+    BIRDEYE_API_KEY: process.env.BIRDEYE_API_KEY!,
+    'OKX-API-KEY': process.env.OKX_API_KEY!,
+    'OK-ACCESS-SIGN': getOkxAccessSign(
+      timestamp,
+      'POST',
+      '/api/v6/dex/market/price',
+      body
+    ),
+    'OKX-ACCESS-PASSPHRASE': process.env.OKX_ACCESS_PASSPHRASE!,
+    'OK-ACCESS-TIMESTAMP': timestamp,
+  };
+}
+
 export async function getComputeUnitPrice() {
   const recentFee = await connection.getRecentPrioritizationFees();
 

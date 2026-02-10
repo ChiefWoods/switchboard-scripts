@@ -1,5 +1,5 @@
 import { asV0Tx } from "@switchboard-xyz/on-demand";
-import { queue, retryWithBackoff, wallet, connection, STORED_FEEDS_FILEPATH, getComputeUnitPrice, getOkxAccessSign } from "../src/common";
+import { queue, retryWithBackoff, wallet, connection, STORED_FEEDS_FILEPATH, getComputeUnitPrice, getVariableOverrides } from "../src/common";
 import { crossbar } from "../src/crossbar";
 import { parseCSV } from "../src/papaparse";
 import { FeedData } from "../src/types";
@@ -14,28 +14,13 @@ async function main() {
   console.log("Base mint:", feed.baseCurrencyAddress);
   console.log("Feed ID:", feed.feedId);
 
-  const timestamp = new Date().toISOString();
-  const body = JSON.stringify([
-    {
-      chainIndex: '501',
-      tokenContractAddress: feed.baseCurrencyAddress,
-    }
-  ])
-
   try {
     const ixs = await retryWithBackoff(async () => await queue.fetchManagedUpdateIxs(
       crossbar,
       [feed.feedId],
       {
         numSignatures: 1,
-        variableOverrides: {
-          "JUPITER_API_KEY": process.env.JUPITER_API_KEY!,
-          "BIRDEYE_API_KEY": process.env.BIRDEYE_API_KEY!,
-          "OKX-API-KEY": process.env.OKX_API_KEY!,
-          "OK-ACCESS-SIGN": getOkxAccessSign(timestamp, 'POST', '/api/v6/dex/market/price', body),
-          "OKX-ACCESS-PASSPHRASE": process.env.OKX_ACCESS_PASSPHRASE!,
-          "OK-ACCESS-TIMESTAMP": timestamp,
-        },
+        variableOverrides: getVariableOverrides(feed.baseCurrencyAddress),
         instructionIdx: 0,
         payer: wallet.publicKey,
       }
