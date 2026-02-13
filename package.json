@@ -29,7 +29,7 @@
   "scripts": {
     "prepare": "husky",
     "query-active-mints": "bun run scripts/query-active-mints.ts",
-    "create-feed": "bun run scripts/create-feed.ts",
+    "batch-create-feeds": "bun run scripts/batch-create-feeds.ts",
     "simulate-feed": "bun run scripts/simulate-feed.ts",
     "simulate-surge-feed": "bun run scripts/simulate-surge-feed.ts",
     "update-feed": "bun run scripts/update-feed.ts",
