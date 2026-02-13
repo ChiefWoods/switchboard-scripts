@@ -74,7 +74,7 @@ export function getOkxAccessSign(
   );
 }
 
-export function getVariableOverrides(baseCurrencyAddress: string) {
+function getOKXVariables(baseCurrencyAddress: string) {
   const timestamp = new Date().toISOString();
   const body = JSON.stringify([
     {
@@ -84,8 +84,6 @@ export function getVariableOverrides(baseCurrencyAddress: string) {
   ]);
 
   return {
-    JUPITER_API_KEY: process.env.JUPITER_API_KEY!,
-    BIRDEYE_API_KEY: process.env.BIRDEYE_API_KEY!,
     'OKX-API-KEY': process.env.OKX_API_KEY!,
     'OK-ACCESS-SIGN': getOkxAccessSign(
       timestamp,
@@ -95,6 +93,14 @@ export function getVariableOverrides(baseCurrencyAddress: string) {
     ),
     'OKX-ACCESS-PASSPHRASE': process.env.OKX_ACCESS_PASSPHRASE!,
     'OK-ACCESS-TIMESTAMP': timestamp,
+  };
+}
+
+export function getVariableOverrides(baseCurrencyAddress: string) {
+  return {
+    JUPITER_API_KEY: process.env.JUPITER_API_KEY!,
+    BIRDEYE_API_KEY: process.env.BIRDEYE_API_KEY!,
+    ...getOKXVariables(baseCurrencyAddress),
   };
 }
 
