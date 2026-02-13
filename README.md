@@ -17,13 +17,13 @@ To install dependencies:
 bun install
 ```
 
-## Steps
-
 Set up your `.env` file:
 
 ```sh
 cp .env.example .env
 ```
+
+## Scripts
 
 To query all active mints from your database:
 
@@ -34,13 +34,23 @@ bun run query-active-mints
 To batch create feeds:
 
 ```sh
-bun run create-feed
+bun run batch-create-feeds
+```
+
+To simulate and test a feed before initializing it:
+
+```sh
+bun run simulate-feed
 ```
 
 The feed ids of all the created feeds will be stored in `stored_feeds.csv`.
 
-To batch initialize oracle accounts:
+To batch initialize or update oracle accounts:
 
 ```sh
 bun run batch-update-feeds
 ```
+
+## Cost Breakdown
+
+[Here](cost.txt) is an example of how much SOL it would take to batch initialize oracle accounts. Note: the example is based on devnet, so adjust your expected average transaction fee accordingly for a closer estimation.
