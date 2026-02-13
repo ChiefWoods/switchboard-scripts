@@ -1,5 +1,4 @@
 import { OracleJob } from '@switchboard-xyz/common';
-import { NATIVE_MINT } from '@solana/spl-token';
 
 function jupiterUrl(mintId: string): string {
   return `https://api.jup.ag/price/v3?ids=${mintId}`;
@@ -101,7 +100,7 @@ function buildOkxTasks(tokenContractAddress: string) {
   ];
 }
 
-export function buildJupiterPriceUsdQuoteJob(mintId: string): OracleJob {
+export function buildJupiterPriceJob(mintId: string): OracleJob {
   const jobConfig = {
     tasks: buildJupiterTasks(mintId),
   };
@@ -109,7 +108,7 @@ export function buildJupiterPriceUsdQuoteJob(mintId: string): OracleJob {
   return OracleJob.fromObject(jobConfig);
 }
 
-export function buildBirdeyePriceUsdQuoteJob(address: string): OracleJob {
+export function buildBirdeyePriceJob(address: string): OracleJob {
   const jobConfig = {
     tasks: buildBirdeyeTasks(address),
   };
@@ -117,70 +116,9 @@ export function buildBirdeyePriceUsdQuoteJob(address: string): OracleJob {
   return OracleJob.fromObject(jobConfig);
 }
 
-export function buildOkxPriceUsdQuoteJob(
-  tokenContractAddress: string
-): OracleJob {
+export function buildOkxPriceJob(tokenContractAddress: string): OracleJob {
   const jobConfig = {
     tasks: buildOkxTasks(tokenContractAddress),
-  };
-
-  return OracleJob.fromObject(jobConfig);
-}
-
-export function buildJupiterPriceSolQuoteJob(mintId: string): OracleJob {
-  const jobConfig = {
-    tasks: [
-      // First, fetch the base mint price in USD
-      ...buildJupiterTasks(mintId),
-      // Then, divide by SOL price in USD to get BASE/SOL
-      {
-        divideTask: {
-          job: {
-            tasks: buildJupiterTasks(NATIVE_MINT.toBase58()),
-          },
-        },
-      },
-    ],
-  };
-
-  return OracleJob.fromObject(jobConfig);
-}
-
-export function buildBirdeyePriceSolQuoteJob(address: string): OracleJob {
-  const jobConfig = {
-    tasks: [
-      // First, fetch the base mint price in USD
-      ...buildBirdeyeTasks(address),
-      // Then, divide by SOL price in USD to get BASE/SOL
-      {
-        divideTask: {
-          job: {
-            tasks: buildBirdeyeTasks(NATIVE_MINT.toBase58()),
-          },
-        },
-      },
-    ],
-  };
-
-  return OracleJob.fromObject(jobConfig);
-}
-
-export function buildOkxPriceSolQuoteJob(
-  tokenContractAddress: string
-): OracleJob {
-  const jobConfig = {
-    tasks: [
-      // First, fetch the base mint price in USD
-      ...buildOkxTasks(tokenContractAddress),
-      // Then, divide by SOL price in USD to get BASE/SOL
-      {
-        divideTask: {
-          job: {
-            tasks: buildOkxTasks(NATIVE_MINT.toBase58()),
-          },
-        },
-      },
-    ],
   };
 
   return OracleJob.fromObject(jobConfig);

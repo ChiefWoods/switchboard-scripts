@@ -15,6 +15,10 @@ async function main() {
   const response = await simulateFeed(feed.feedId, feed.baseCurrencyAddress);
 
   console.log("Response:", response);
+
+  const price = parseFloat(response.results![0] as string);
+
+  console.log("Price:", price);
 }
 
 main();

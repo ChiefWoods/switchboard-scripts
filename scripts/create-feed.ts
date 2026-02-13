@@ -1,8 +1,7 @@
 import { OracleFeed, sleep, type OracleJob } from "@switchboard-xyz/common";
-import { buildBirdeyePriceSolQuoteJob, buildBirdeyePriceUsdQuoteJob } from "../src/job-builders";
+import { buildBirdeyePriceJob } from "../src/job-builders";
 import { ACTIVE_MINT_FILEPATH, retryWithBackoff, STORED_FEEDS_FILEPATH } from "../src/common";
 import { crossbar, CROSSBAR_COOLDOWN_MS, simulateFeed } from "../src/crossbar";
-import { NATIVE_MINT } from "@solana/spl-token";
 import { existsSync, unlinkSync, writeFileSync } from "fs";
 import { parseCSV, appendCSV } from "../src/papaparse";
 import { MintData } from "../src/types";
@@ -20,31 +19,33 @@ async function main() {
   }
 
   // Write CSV header
-  writeFileSync(outputPath, "baseCurrencyAddress,quoteCurrencyAddress,feedId\n");
+  writeFileSync(outputPath, "baseSymbol,baseCurrencyAddress,feedId\n");
 
   const mints = parseCSV<MintData>(inputPath);
   let feedsCreated = 0;
+  const uniqueBaseTokens = new Set<string>();
 
-  for (const { baseCurrencyAddress, baseSymbol, quoteCurrencyAddress, quoteSymbol } of mints) {
+  for (const { baseCurrencyAddress, baseSymbol, quoteCurrencyAddress } of mints) {
     // skip if baseCurrentAddress and quoteCurrencyAddress are the same
     if (baseCurrencyAddress === quoteCurrencyAddress) {
       continue;
     }
 
-    const jobs: OracleJob[] = quoteSymbol === NATIVE_MINT.toBase58()
-      ? [
-        // buildJupiterPriceSolQuoteJob(baseCurrencyAddress),
-        // buildOkxPriceSolQuoteJob(baseCurrencyAddress),
-        buildBirdeyePriceSolQuoteJob(baseCurrencyAddress),
-      ]
-      : [
-        // buildJupiterPriceUsdQuoteJob(baseCurrencyAddress),
-        // buildOkxPriceUsdQuoteJob(baseCurrencyAddress),
-        buildBirdeyePriceUsdQuoteJob(baseCurrencyAddress),
-      ]
+    // skip if baseCurrencyAddress has already been processed
+    if (uniqueBaseTokens.has(baseCurrencyAddress)) {
+      continue;
+    }
+
+    uniqueBaseTokens.add(baseCurrencyAddress);
+
+    const jobs: OracleJob[] = [
+      // buildJupiterPriceJob(baseCurrencyAddress),
+      // buildOkxPriceJob(baseCurrencyAddress),
+      buildBirdeyePriceJob(baseCurrencyAddress),
+    ];
 
     const oracleFeed = OracleFeed.fromObject({
-      name: `${baseSymbol}/${quoteSymbol} Price Feed`,
+      name: `${baseSymbol}/USD Price Feed`,
       jobs,
       minOracleSamples: 1,
       minJobResponses: 1,
@@ -64,15 +65,15 @@ async function main() {
       const simulation = await retryWithBackoff(async () => await simulateFeed(feedId, baseCurrencyAddress));
 
       if (!simulation.results || simulation.results.length === 0) {
-        console.warn(`Skipping ${baseSymbol}/${quoteSymbol}: simulation returned no results`);
+        console.warn(`Skipping ${baseSymbol}: simulation returned no results`);
         continue;
       }
 
-      console.log(`Feed ${feedsCreated + 1} created for ${baseSymbol}/${quoteSymbol}: ${feedId}`);
+      console.log(`Feed ${feedsCreated + 1} created for ${baseSymbol}: ${feedId}`);
 
       appendCSV(outputPath, [{
+        baseSymbol,
         baseCurrencyAddress,
-        quoteCurrencyAddress,
         feedId,
       }]);
     } catch (error) {
