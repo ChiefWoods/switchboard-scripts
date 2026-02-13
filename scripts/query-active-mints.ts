@@ -79,6 +79,10 @@ async function main() {
     console.log(`Found ${uniqueMints.length} unique currency pairs`);
 
     writeCSV(ACTIVE_MINT_FILEPATH, uniqueMints);
+
+    const uniqueBaseAddresses = new Set(uniqueMints.map((mint) => mint.baseCurrencyAddress));
+
+    console.log(`Found ${uniqueBaseAddresses.size} unique base addresses`);
     
     console.log(`Saved to ${ACTIVE_MINT_FILEPATH}`);
   } catch (error) {
