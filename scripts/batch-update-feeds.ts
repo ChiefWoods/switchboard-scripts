@@ -1,5 +1,5 @@
 import { sleep } from "bun";
-import { connection, getComputeUnitPrice, getVariableOverrides, queue, retryWithBackoff, STORED_FEEDS_FILEPATH, wallet } from "../src/common";
+import { connection, getComputeUnitPrice, getVariableOverrides, queue, retryWithBackoff, STORED_FEEDS_FILEPATH, wallet, withTimer } from "../src/common";
 import { crossbar, CROSSBAR_COOLDOWN_MS } from "../src/crossbar";
 import { FeedData } from "../src/types";
 import { asV0Tx } from "@switchboard-xyz/on-demand";
@@ -11,7 +11,6 @@ const BATCH_SIZE = 3;
 const START_FROM_FEED_INDEX = 0;
 
 async function main() {
-  const startTime = performance.now();
   console.log("Batch updating feeds...");
 
   const feedDatas = parseCSV<FeedData>(STORED_FEEDS_FILEPATH).slice(START_FROM_FEED_INDEX);
@@ -82,11 +81,6 @@ async function main() {
     console.error(error);
   }
 
-  const totalSeconds = Math.floor((performance.now() - startTime) / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-
-  console.log(`Total time: ${minutes}m ${seconds}s`);
 }
 
-main();
+withTimer(main);

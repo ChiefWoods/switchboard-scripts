@@ -1,4 +1,4 @@
-import { ACTIVE_MINT_FILEPATH } from '../src/common';
+import { ACTIVE_MINT_FILEPATH, withTimer } from '../src/common';
 import { writeCSV } from '../src/papaparse';
 import { sql } from '../src/postgres';
 
@@ -93,4 +93,4 @@ async function main() {
   }
 }
 
-main();
+withTimer(main);

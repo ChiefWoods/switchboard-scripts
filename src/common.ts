@@ -104,6 +104,15 @@ export function getVariableOverrides(baseCurrencyAddress: string) {
   };
 }
 
+export async function withTimer(fn: () => Promise<void>) {
+  const startTime = performance.now();
+  await fn();
+  const totalSeconds = Math.floor((performance.now() - startTime) / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  console.log(`Total time: ${minutes}m ${seconds}s`);
+}
+
 export async function getComputeUnitPrice() {
   const recentFee = await connection.getRecentPrioritizationFees();
 

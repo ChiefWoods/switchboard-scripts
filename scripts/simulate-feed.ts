@@ -1,4 +1,4 @@
-import { STORED_FEEDS_FILEPATH } from "../src/common";
+import { STORED_FEEDS_FILEPATH, withTimer } from "../src/common";
 import { simulateFeed } from "../src/crossbar";
 import { parseCSV } from "../src/papaparse";
 import { FeedData } from "../src/types";
@@ -21,4 +21,4 @@ async function main() {
   console.log("Price:", price);
 }
 
-main();
+withTimer(main);

@@ -1,13 +1,12 @@
 import { OracleFeed, sleep, type OracleJob } from "@switchboard-xyz/common";
 import { buildBirdeyePriceJob } from "../src/job-builders";
-import { ACTIVE_MINT_FILEPATH, retryWithBackoff, STORED_FEEDS_FILEPATH } from "../src/common";
+import { ACTIVE_MINT_FILEPATH, retryWithBackoff, STORED_FEEDS_FILEPATH, withTimer } from "../src/common";
 import { crossbar, CROSSBAR_COOLDOWN_MS, simulateFeed } from "../src/crossbar";
 import { existsSync, unlinkSync, writeFileSync } from "fs";
 import { parseCSV, appendCSV } from "../src/papaparse";
 import { MintData } from "../src/types";
 
 async function main() {
-  const startTime = performance.now();
   console.log("Batch creating feeds...");
 
   const inputPath = ACTIVE_MINT_FILEPATH;
@@ -87,12 +86,7 @@ async function main() {
     await sleep(CROSSBAR_COOLDOWN_MS);
   };
 
-  const totalSeconds = Math.floor((performance.now() - startTime) / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-
   console.log(`Successfully created ${feedsCreated} feeds`);
-  console.log(`Total time: ${minutes}m ${seconds}s`);
 }
 
-main();
+withTimer(main);

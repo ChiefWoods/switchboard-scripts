@@ -1,5 +1,5 @@
 import { asV0Tx } from "@switchboard-xyz/on-demand";
-import { queue, retryWithBackoff, wallet, connection, STORED_FEEDS_FILEPATH, getComputeUnitPrice, getVariableOverrides } from "../src/common";
+import { queue, retryWithBackoff, wallet, connection, STORED_FEEDS_FILEPATH, getComputeUnitPrice, getVariableOverrides, withTimer } from "../src/common";
 import { crossbar } from "../src/crossbar";
 import { parseCSV } from "../src/papaparse";
 import { FeedData } from "../src/types";
@@ -45,4 +45,4 @@ async function main() {
   }
 }
 
-main();
+withTimer(main);
