@@ -38,21 +38,15 @@ async function main() {
 
   try {
     // get all active mints where:
-    // - position_accounts is not null
-    // - status is either 'NEW', 'SUBMITTED', 'EXECUTED' or null
-    // - close_timestamp is 0
-    // - close_status_recall_timestamp is 0
+    // - maxLeverage is greater than 1
     // - maxBorrow is not 0
     const results = await sql<OfferResult[]>`
       SELECT "offer"."publicKey" AS "publicKey", "offer"."apr" AS "apr", "offer"."baseCurrencyAddress" AS "baseCurrencyAddress", "offer"."quoteCurrencyAddress" AS "quoteCurrencyAddress", "baseToken"."symbol" AS "baseSymbol", "quoteToken"."symbol" AS "quoteSymbol", "offer"."currentExposure" AS "currentExposure", "offer"."maxBorrow" AS "maxBorrow", "offer"."maxExposure" AS "maxExposure", "offer"."nodeWalletPublicKey" AS "nodeWalletPublicKey", "offer"."programId" AS "programId", "offer"."priceVsQuote" AS "priceVsQuote", "offer"."maxLeverage" AS "maxLeverage", "offer"."maxOpenPerTrade" AS "maxOpenPerTrade", "offer"."availableForOpen" AS "availableForOpen", "offer"."tags" AS "tags", "offer"."createdAt" AS "createdAt", "offer"."updatedAt" AS "updatedAt", "offer"."lastUpdatedAt" AS "lastUpdatedAt", "offer"."ltv" AS "ltv", "offer"."mintTypeBase" AS "mintTypeBase"
       FROM "offers" "offer"
-      LEFT JOIN "position_accounts" "pa" ON "pa"."pool" = "offer"."publicKey"
-      AND (("pa"."status" IN ('NEW', 'SUBMITTED', 'EXECUTED') OR "pa"."status" IS NULL)
-      AND COALESCE("pa"."close_timestamp", '0') = '0'
-      AND COALESCE("pa"."close_status_recall_timestamp", '0') = '0')
       LEFT JOIN "token" "baseToken" ON "baseToken"."address" = "offer"."baseCurrencyAddress"
       LEFT JOIN "token" "quoteToken" ON "quoteToken"."address" = "offer"."quoteCurrencyAddress"
-      WHERE "offer"."maxBorrow"::numeric <> 0 OR "pa"."address" IS NOT NULL
+      WHERE "maxLeverage" > 1
+      AND "maxBorrow" <> '0'
       ORDER BY "offer"."baseCurrencyAddress" ASC
     `;
 
