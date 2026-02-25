@@ -67,6 +67,7 @@ async function main() {
         });
 
         const sig = await connection.sendTransaction(tx, { maxRetries: 3, skipPreflight: true });
+        await connection.confirmTransaction(sig, 'confirmed');
         console.log(`Signature for batch ${Math.floor(i / BATCH_SIZE) + 1}:`, sig);
 
         processedFeeds += batch.length;

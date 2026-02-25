@@ -38,6 +38,7 @@ async function main() {
     });
 
     const sig = await connection.sendTransaction(tx);
+    await connection.confirmTransaction(sig, 'confirmed');
     console.log("Signature:", sig);
   } catch (error) {
     console.error((error as Error).message);
