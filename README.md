@@ -4,7 +4,7 @@ Scripts for batch creating Switchboard Oracle Feeds using Crossbar.
 
 # What It Does
 
-- queries from a Postgres database and exports a CSV file of token pairs from active Lavarage offers
+- queries from a Postgres database and exports a CSV file of token pairs
 - uploads oracle feeds to IPFS through Crossbar
 - simulate oracle feeds without sending transactions
 - initializes or updates Switchboard OracleQuote account, in single or batch mode
