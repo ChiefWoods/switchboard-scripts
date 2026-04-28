@@ -53,4 +53,19 @@ bun run batch-update-feeds
 
 ## Cost Breakdown
 
-[Here](cost.txt) is an example of how much SOL it would take to batch initialize oracle accounts. Note: the example is based on devnet, so adjust your expected average transaction fee accordingly for a closer estimation.
+Below is an example of how much SOL it would take to batch initialize oracle accounts. Note: the example is based on devnet, so adjust your expected average transaction fee accordingly for a closer estimation.
+
+```text
+Cost breakdown:
+
+Initialize 1 oracle quote account = 0.00829632 SOL
+Updating 1 oracle quote account = fee for that transaction
+
+Example using 1000 price feeds:
+
+Initializing 1000 oracle quote accounts = 0.00829632 SOL * 1000 = 8.29632 SOL
+Max sets of update instructions per transaction = 3
+Average transaction fee (base + priority fee) = 0.00002 SOL
+Minimum number of transactions required = ceil(1000 / 3) = 334
+Total cost = 8.29632 SOL + (334 * 0.00002 SOL) = 8.303 SOL
+```
